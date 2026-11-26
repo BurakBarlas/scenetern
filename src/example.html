@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Field Notes · Example workspace</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4ed;color:#203e31;font:18px/1.5 system-ui,sans-serif}header{border-bottom:1px solid #c8cec1;padding:20px 6vw;font-weight:700}main{max-width:940px;margin:8vh auto;padding:0 32px}h1{font:52px/1.1 Georgia,serif;margin:10px 0 30px}article{background:white;border:1px solid #c8cec1;border-radius:10px;padding:30px 36px}h2{font-size:22px;margin:0}p{max-width:65ch}button{font:inherit;font-weight:600;background:#28583e;color:white;border:0;border-radius:6px;padding:9px 16px;cursor:pointer}blockquote{margin:22px 0 0;border-left:3px solid #ada166;background:#f6f5ed;padding:16px 20px;font:24px/1.4 Georgia,serif}small{color:#53655a}
+</style></head><body><header>Field Notes</header><main><small>Research notebook</small><h1>Garden observations</h1><article><h2>Afternoon planting</h2><p>The east bed stays cooler in late summer. The gardener’s note explains why.</p><button aria-expanded="false" aria-controls="note">Read field note</button><blockquote id="note" hidden>The pear tree shades the east bed after two.</blockquote></article></main>
+<script>
+const button=document.querySelector('button'),note=document.querySelector('#note');
+button.onclick=()=>{note.hidden=!note.hidden;button.setAttribute('aria-expanded',String(!note.hidden));button.textContent=note.hidden?'Read field note':'Close field note'};
+</script></body></html>

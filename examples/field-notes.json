@@ -1,0 +1,43 @@
+{
+  "title": "Open a field note",
+  "start": 0,
+  "end": 6.1,
+  "duration": 6.1,
+  "sourceLength": 6.1,
+  "hold": 0,
+  "recipe": "Open the field note and hold on the observation.",
+  "take": {
+    "prepare": "show | button==Read field note",
+    "steps": "0.8 click | button==Read field note\nshow | text=The pear tree shades\nhold | 5",
+    "pageScale": 1,
+    "masks": ""
+  },
+  "events": [
+    {
+      "at": 0.8222999572753906,
+      "label": "click button==Read field note",
+      "x": 0.2483203172683716,
+      "y": 0.5545555538601346
+    },
+    {
+      "at": 0.8299999237060547,
+      "label": "show text=The pear tree shades",
+      "x": 0.5,
+      "y": 0.6619140625
+    },
+    {
+      "at": 0.8339998722076416,
+      "label": "hold 5"
+    }
+  ],
+  "script": "0.80s  Open the field note to see why the east bed stays cooler.",
+  "manual": [
+    {
+      "at": 2.2,
+      "hold": 2.5,
+      "scale": 1.25,
+      "x": 0.45,
+      "y": 0.54
+    }
+  ]
+}

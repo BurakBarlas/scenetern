@@ -1,0 +1,20 @@
+{
+  "name": "scenetern",
+  "private": true,
+  "version": "3.0.0",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node build.mjs && .venv/bin/python local/server.py",
+    "setup": "npm ci && python3 -m venv .venv && .venv/bin/python -m pip install -r local/requirements.txt",
+    "test:cuts": "npm run build && node tests/scene-cuts.mjs",
+    "setup:voice": "python3 local/download_models.py"
+  },
+  "dependencies": {
+    "playwright-core": "1.58.2"
+  },
+  "description": "Record, narrate and retake product walkthroughs one scene at a time.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  }
+}

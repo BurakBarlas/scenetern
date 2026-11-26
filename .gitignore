@@ -1,0 +1,25 @@
+# Local runtimes and build output
+node_modules/
+.venv/
+__pycache__/
+*.py[cod]
+dist/
+models/
+.env
+.env.*
+!.env.example
+.DS_Store
+.openai/
+
+# Personal recordings, exports and portable projects embed media
+*.scenetern.json
+*.termways.json
+*.local.json
+*.mp4
+*.webm
+*.wav
+*.m4a
+*.mov
+*.srt
+!assets/example.webm
+!assets/narration.wav
