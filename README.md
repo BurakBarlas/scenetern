@@ -2,11 +2,11 @@
 
 SceneTern is a local screen recorder and editor for narrated product walkthroughs. Record a workflow in short scenes, use an actual click to time a zoom or a spoken line, and retake a scene when the product changes. Export the finished tour as a chaptered MP4.
 
-**[Watch the SceneTern tutorial (1 min 38 sec)](docs/how-to-use-scenetern.mp4)**
+**[Watch the SceneTern tutorial (1 min 38 sec)](https://burakbarlas.github.io/scenetern/)**
 
 Follow one recorded click from capture to the final MP4. The tutorial shows how to retake a scene, time a zoom and a spoken line to that click, and review the export. It was recorded and narrated in SceneTern.
 
-[![Open the tutorial showing SceneTern editing the Field Notes walkthrough](docs/editor.png)](docs/how-to-use-scenetern.mp4)
+[![Open the tutorial showing SceneTern editing the Field Notes walkthrough](docs/editor.png)](https://burakbarlas.github.io/scenetern/)
 
 ## Quick start
 
