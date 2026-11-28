@@ -1,3 +1,4 @@
+import {mixedAudio} from './music.js';
 import {duration} from './project.js';
 import {draw} from './camera.js';
 
@@ -26,11 +27,11 @@ export async function renderMP4(project,{setMedia,seek,progress}){
       endTime+=duration(s);
       const frames=Math.max(1,Math.round(endTime*30)-previousFrames);
       previousFrames+=frames;
-      tracks.push({frames,audio:s.audio,title:s.title});
+      tracks.push({frames,audio:await mixedAudio(s,frames),title:s.title});
       await setMedia(player,s.video);
       for(let j=0;j<frames;j++){
         const t=j/30;
-        await seek(player,Math.max(s.start,Math.min(s.end-.001,s.start+t+.001)),.00001);
+        if(s.video&&!s.card)await seek(player,Math.max(s.start,Math.min(s.end-.001,s.start+t+.001)),.00001);
         draw(ctx,player,s,t,prior);
         const img=await new Promise(ok=>canvas.toBlob(ok,'image/jpeg',.96));
         if(!img)throw Error('Could not render frame '+j);

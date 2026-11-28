@@ -7,6 +7,8 @@ import {once} from 'node:events';
 import {createInterface} from 'node:readline';
 import {chromium} from 'playwright-core';
 
+import {checkAuthoring} from './authoring.mjs';
+
 const folder=await mkdtemp(path.join(os.tmpdir(),'studio-cuts-'));
 const python='.venv/bin/python';
 const ffmpeg=execFileSync(python,['-c','import imageio_ffmpeg;print(imageio_ffmpeg.get_ffmpeg_exe())'],{encoding:'utf8'}).trim();
@@ -59,6 +61,7 @@ try{
     assert.ok((i<15?r>200&&g<35:g>200&&r<35)&&b<35,'Unexpected color on frame '+i);
   }
   console.log('Passed: both cuts contain the expected picture on every frame.');
+  await checkAuthoring(browser,address,folder,scenes,ffmpeg);
 }finally{
   await browser?.close();
   server.kill();

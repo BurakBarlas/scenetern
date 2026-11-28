@@ -1,6 +1,7 @@
+import {validateGraphics} from './graphics.js';
 export const freshScene = n => ({
   title:'Scene '+n, start:0, end:7, hold:0, duration:7, sourceLength:0, video:'', audio:'',
-  take:{url:'',prepare:'',steps:'',masks:'',pageScale:1},events:[],speaker:'af_heart',speed:1,recipe:'', script:'', transition:'Cut', camera:[], manual:[], automatic:[], captions:[]
+  enter:'None',exit:'None',card:null,layers:[],music:'',musicName:'',musicGain:.18,take:{url:'',prepare:'',steps:'',masks:'',pageScale:1},events:[],engine:'kokoro',narrator:'heart',expression:.5,speaker:'af_heart',speed:1,recipe:'', script:'', transition:'Cut', camera:[], manual:[], automatic:[], captions:[]
 });
 export const blank = () => ({format:'scenetern-scenes',version:2,title:'Untitled project',scenes:[freshScene(1)]});
 export const duration = s => s.end-s.start+s.hold;
@@ -14,11 +15,13 @@ export function readProject(file) {
   const p=JSON.parse(source);
   if(!['scenetern-scenes','termways-studio-scenes'].includes(p.format)||![1,2].includes(p.version)||!p.scenes?.length)throw Error('Unsupported SceneTern project.');
   p.scenes=p.scenes.map((old,i)=>{
-    const s={...freshScene(i+1),end:old.duration,sourceLength:old.duration,...old};
-    for(const [key,type] of [['video','video'],['audio','audio']]){
+    const s={...freshScene(i+1),narrator:old.engine==='chatterbox'?'original':'heart',end:old.duration,sourceLength:old.duration,...old};
+    for(const [key,type] of [['video','video'],['audio','audio'],['music','audio']]){
       if(s[key]&&!s[key].startsWith('data:'+type+'/'))throw Error('Expected embedded '+type+' media.');
     }
     if(!Number.isFinite(duration(s))||s.start<0||s.end<=s.start||s.hold<0)throw Error('Invalid scene trim.');
+    validateGraphics(s);
+    if(!Number.isFinite(s.musicGain)||s.musicGain<0||s.musicGain>1)throw Error('Invalid music level.');
     validateCamera(s.camera);
     for(const z of [...s.manual,...s.automatic]){
       if(![z.x,z.y,z.at,z.hold,z.scale].every(Number.isFinite)||z.hold<=0||z.scale<1)throw Error('Invalid zoom.');

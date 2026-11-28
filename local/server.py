@@ -14,9 +14,11 @@ import time
 from urllib.parse import urlsplit
 from uuid import uuid4
 
+from chatterbox_model import ready as chatterbox_weights_ready
 import imageio_ffmpeg
 
 ROOT = Path(__file__).resolve().parents[1]
+CHATTERBOX_PYTHON = ROOT / ".chatterbox-venv/bin/python"
 FF = imageio_ffmpeg.get_ffmpeg_exe()
 jobs = {}
 jobs_lock = threading.Lock()
@@ -34,7 +36,9 @@ def ff(args, **kw):
 
 
 def compose(folder, scenes):
-    with (folder / "mix.pcm").open("wb") as mix:
+    # Python writes silence and FFmpeg writes to this same descriptor. Both must
+    # advance the file offset before the next scene starts.
+    with (folder / "mix.pcm").open("wb", buffering=0) as mix:
         for scene in scenes:
             samples = scene["frames"] * 1600  # 48 kHz at 30 fps
             if scene.get("audio"):
@@ -129,7 +133,7 @@ class Handler(SimpleHTTPRequestHandler):
             return self.send_error(403)
         path = urlsplit(self.path).path
         if path == "/api/status":
-            return self.send_json({"studio": 3, "localTour": (ROOT/"examples/tour.local.json").is_file()})
+            return self.send_json({"studio": 3, "chatterbox": CHATTERBOX_PYTHON.is_file() and chatterbox_weights_ready(), "localTour": (ROOT/"examples/tour.local.json").is_file()})
         if path == "/example.scenetern.json":
             scene = json.loads((ROOT/"examples/field-notes.json").read_text())
             scene["take"]["url"] = "http://" + self.headers["Host"] + "/example.html"
@@ -154,9 +158,17 @@ class Handler(SimpleHTTPRequestHandler):
             body = self.rfile.read(size)
             path = urlsplit(self.path).path
             if path == "/api/voice":
+                engine = json.loads(body).get("engine", "kokoro")
+                if engine not in ("chatterbox", "kokoro"):
+                    raise ValueError("Unknown voice engine.")
+                interpreter = os.sys.executable
+                if engine == "chatterbox":
+                    if not CHATTERBOX_PYTHON.is_file() or not chatterbox_weights_ready():
+                        raise ValueError("Install Chatterbox with npm run setup:chatterbox, then try again.")
+                    interpreter = str(CHATTERBOX_PYTHON)
                 with tempfile.TemporaryDirectory() as td:
                     voice = Path(td)/"scene.wav"
-                    run([os.sys.executable, str(ROOT/"local/voice.py"), str(voice)], input=body, timeout=600)
+                    run([interpreter, str(ROOT/"local/voice.py"), str(voice)], input=body, timeout=600)
                     return self.send_data(voice.read_bytes(), "audio/wav")
             if path == "/api/capture":
                 data = json.loads(body)

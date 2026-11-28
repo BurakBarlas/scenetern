@@ -1,6 +1,7 @@
 # Local runtimes and build output
 node_modules/
 .venv/
+.chatterbox-venv/
 __pycache__/
 *.py[cod]
 dist/

@@ -7,7 +7,8 @@
     "start": "node build.mjs && .venv/bin/python local/server.py",
     "setup": "npm ci && python3 -m venv .venv && .venv/bin/python -m pip install -r local/requirements.txt",
     "test:cuts": "npm run build && node tests/scene-cuts.mjs",
-    "setup:voice": "python3 local/download_models.py"
+    "setup:voice": "python3 local/download_models.py",
+    "setup:chatterbox": "uv venv --allow-existing --python 3.11 .chatterbox-venv && uv pip install --python .chatterbox-venv/bin/python chatterbox-tts==0.1.6 setuptools==80.9.0 && .chatterbox-venv/bin/python local/chatterbox_model.py"
   },
   "dependencies": {
     "playwright-core": "1.58.2"

@@ -1,3 +1,4 @@
+import {drawCard,drawLayers} from './graphics.js';
 const smooth = x => {const p=Math.max(0,Math.min(1,x));return p*p*(3-2*p)};
 function pathAt(path,t){
   if(!path.length)return {x:0,y:0,w:1};
@@ -36,17 +37,39 @@ export function motion(a,b,W,H){
   for(let dy=-8;dy<=8;dy++)if(dy&&loss(dy)<current*.62)return null;
   return {x:sx/changed/W,y:sy/changed/H};
 }
+const compositing = new WeakMap();
 export function draw(ctx,v,s,t,prior){
-  ctx.save();
-  ctx.scale(ctx.canvas.width/1280,ctx.canvas.height/720);
-  try{drawScene(ctx,v,s,t,prior)}finally{ctx.restore()}
+  const width=ctx.canvas.width,height=ctx.canvas.height;
+  const remaining=s.end-s.start+s.hold-t;
+  const enter=s.enter&&s.enter!=='None'&&t<.35;
+  const exit=s.exit&&s.exit!=='None'&&remaining<.35;
+  let target=ctx;
+  if(enter||exit){
+    let surface=compositing.get(ctx);
+    if(!surface){surface=document.createElement('canvas');compositing.set(ctx,surface)}
+    if(surface.width!==width||surface.height!==height){surface.width=width;surface.height=height}
+    target=surface.getContext('2d');target.clearRect(0,0,width,height);
+  }
+  target.save();target.scale(width/1280,height/720);
+  try{drawScene(target,v,s,t)}finally{target.restore()}
+  if(target!==ctx){
+    const progress=smooth(Math.min(enter?t/.35:1,exit?remaining/.35:1));
+    ctx.save();ctx.fillStyle='#131d20';ctx.fillRect(0,0,width,height);ctx.globalAlpha=progress;
+    const rise=enter?s.enter==='Rise':s.exit==='Rise';
+    ctx.drawImage(target.canvas,0,rise?(1-progress)*height*.06:0);
+    ctx.restore();
+  }
+  if(prior&&s.transition==='Dissolve'&&t<.25){ctx.save();ctx.globalAlpha=1-t/.25;ctx.drawImage(prior,0,0,width,height);ctx.restore()}
 }
-function drawScene(ctx,v,s,t,prior){
+function drawScene(ctx,v,s,t){
   const W=1280,H=720;
-  if(!s.video){ctx.fillStyle='#eff1ea';ctx.fillRect(0,0,W,H);ctx.font='28px system-ui';ctx.fillStyle='#526559';ctx.fillText('Record or import a scene',54,H/2);return}
-  if(v.readyState<2)return;
-  const {x,y,w,h}=viewport(s,t,v.videoWidth,v.videoHeight);
-  ctx.drawImage(v,x,y,w,h,0,0,W,H);
+  if(s.card)drawCard(ctx,s,t);
+  else if(!s.video){ctx.fillStyle='#eff1ea';ctx.fillRect(0,0,W,H);ctx.font='28px system-ui';ctx.fillStyle='#526559';ctx.fillText('Record or import a scene',54,H/2);return}
+  else if(v.readyState<2)return;
+  const vw=s.card?W:v.videoWidth,vh=s.card?H:v.videoHeight;
+  const view=s.card?{x:0,y:0,w:W,h:H}:viewport(s,t,vw,vh);
+  const {x,y,w,h}=view;
+  if(!s.card)ctx.drawImage(v,x,y,w,h,0,0,W,H);
   for(const cue of s.camera){
     const emphasis=cue.emphasis&&t>=cue.at&&t<=cue.until;
     const click=cue.click&&t>=cue.at-.28&&t<=cue.at+.44;
@@ -60,6 +83,7 @@ function drawScene(ctx,v,s,t,prior){
       ctx.restore();
     }
   }
+  drawLayers(ctx,s,t,view,vw,vh);
   const cap=s.captions.find(q=>t>=q.start&&t<q.end);
   if(cap){
     ctx.save();ctx.font='500 27px -apple-system, Arial, sans-serif';const lines=[];let line='';
@@ -69,5 +93,4 @@ function drawScene(ctx,v,s,t,prior){
     ctx.fillStyle='rgba(18,25,26,.96)';ctx.beginPath();ctx.roundRect((W-width)/2,bottom-height,width,height,11);ctx.fill();
     ctx.fillStyle='white';ctx.textAlign='center';ctx.textBaseline='middle';lines.forEach((q,i)=>ctx.fillText(q,W/2,bottom-height+28+i*34));ctx.restore();
   }
-  if(prior&&s.transition==='Dissolve'&&t<.25){ctx.save();ctx.globalAlpha=1-t/.25;ctx.drawImage(prior,0,0,W,H);ctx.restore()}
 }
