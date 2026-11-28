@@ -2,11 +2,11 @@
 
 SceneTern is a local screen recorder and editor for narrated product walkthroughs. Record a workflow in short scenes, use an actual click to time a zoom or a spoken line, and retake a scene when the product changes. Export the finished tour as a chaptered MP4.
 
-**[Watch the SceneTern tutorial (1 min 38 sec)](https://burakbarlas.github.io/scenetern/)**
+**[Watch the SceneTern editor walkthrough (1:12)](https://burakbarlas.github.io/scenetern/)**
 
-Follow one recorded click from capture to the final MP4. The tutorial shows how to retake a scene, time a zoom and a spoken line to that click, and review the export. It was recorded and narrated in SceneTern.
+Follow the Field Notes example through the editor. Label a recorded click, cover a private detail, reorder a chapter card, audition a Chatterbox narrator, and review the exported MP4. The walkthrough was recorded and exported with SceneTern.
 
-[![Open the tutorial showing SceneTern editing the Field Notes walkthrough](docs/editor.png)](https://burakbarlas.github.io/scenetern/)
+[![SceneTern editing a click label in the Field Notes example](docs/editor.png)](https://burakbarlas.github.io/scenetern/)
 
 ## Quick start
 
@@ -39,7 +39,7 @@ Select a scene, open the **Audio** inspector, and select **Chatterbox · English
 
 ## Editing workspace
 
-Click a clip in the **Project** timeline to move the playhead to that moment. The blue filmstrip shows the scene order and the green waveform shows the voice track. Drag a scene onto another clip to reorder the sequence with its narration. **Move earlier** and **Move later** do the same from the media browser.
+Click a clip in the **Project** timeline to move the playhead to that moment. The filmstrip shows the scene order and the green waveform shows the voice track. Drag a scene onto another clip to reorder the sequence with its narration. **Move earlier** and **Move later** do the same from the media browser.
 
 Use the viewer’s play button or press **Space** to play or pause from the playhead. With focus outside a control, the left and right arrows step one frame. Choose **Scene detail** to inspect the selected scene’s zooms and recorded clicks. The two panel buttons beside the SceneTern logo give the viewer more room.
 
